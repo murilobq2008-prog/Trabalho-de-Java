@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloco de Notas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eee;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            display: flex;
+            max-width: 900px;
+            min-height: 450px;
+            margin: auto;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .lista {
+            width: 35%;
+            background-color: #ddd;
+            padding: 20px;
+        }
+
+        .editor {
+            width: 65%;
+            padding: 25px;
+        }
+
+        input, textarea {
+            width: 95%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: Arial;
+        }
+
+        textarea {
+            height: 220px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px 2px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .nota {
+            background-color: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .nota:hover {
+            background-color: #f0f0f0;
+        }
+
+        .nota.selecionada {
+            background-color: #bcdcff;
+        }
+
+        .salvar {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .excluir {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .nova {
+            background-color: #007bff;
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="lista">
+
+            <h2>Notas</h2>
+
+            <button class="nova" onclick="novaNota()">
+                Nova Nota
+            </button>
+
+            <div id="listaNotas"></div>
+
+        </div>
+
+        <div class="editor">
+
+            <h2>Editor de Notas</h2>
+
+            <input type="text" id="titulo" placeholder="Título">
+
+            <textarea id="texto" placeholder="Escreva sua nota..."></textarea>
+
+            <button class="salvar" onclick="salvarNota()">
+                Salvar nota
+            </button>
+
+            <button class="excluir" onclick="excluirNota()">
+                Excluir nota
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        
+        class Nota {
+
+            constructor(titulo, texto) {
+                this.titulo = titulo;
+                this.texto = texto;
+            }
+
+        }
+
+       
+        let notas = [];
+
+        try {
+            let dados = JSON.parse(localStorage.getItem("notas")) || [];
+
+            notas = dados.map(function(nota) {
+                return new Nota(nota.titulo, nota.texto);
+            });
+
+        } catch (erro) {
+            notas = [];
+        }
+
+        let notaSelecionada = null;
+
+        
+        function armazenarNotas() {
+
+            localStorage.setItem("notas", JSON.stringify(notas));
+
+        }
+
+        
+        function listarNotas() {
+
+            let lista = document.getElementById("listaNotas");
+
+            lista.innerHTML = "";
+
+            notas.forEach(function(nota, index) {
+
+                let item = document.createElement("div");
+
+                item.className = "nota";
+
+                if (notaSelecionada === index) {
+                    item.classList.add("selecionada");
+                }
+
+                item.textContent = nota.titulo;
+
+                item.onclick = function() {
+                    abrirNota(index);
+                };
+
+                lista.appendChild(item);
+
+            });
+
+        }
+
+        
+        function abrirNota(index) {
+
+            notaSelecionada = index;
+
+            document.getElementById("titulo").value =
+                notas[index].titulo;
+
+            document.getElementById("texto").value =
+                notas[index].texto;
+
+            listarNotas();
+
+        }
+
+        
+        function novaNota() {
+
+            notaSelecionada = null;
+
+            document.getElementById("titulo").value = "";
+            document.getElementById("texto").value = "";
+
+            listarNotas();
+
+        }
+
+        
+        function salvarNota() {
+
+            let titulo = document.getElementById("titulo").value.trim();
+            let texto = document.getElementById("texto").value.trim();
+
+            if (titulo === "" || texto === "") {
+                alert("Preencha o título e o texto da nota!");
+                return;
+            }
+
+            let nota = new Nota(titulo, texto);
+
+            if (notaSelecionada === null) {
+
+                notas.push(nota);
+
+            } else {
+
+                notas[notaSelecionada] = nota;
+
+            }
+
+            armazenarNotas();
+
+            notaSelecionada = null;
+
+            document.getElementById("titulo").value = "";
+            document.getElementById("texto").value = "";
+
+            listarNotas();
+
+        }
+
+       
+        function excluirNota() {
+
+            if (notaSelecionada === null) {
+                alert("Selecione uma nota para excluir!");
+                return;
+            }
+
+            let confirmar = confirm("Deseja realmente excluir esta nota?");
+
+            if (confirmar) {
+
+                notas.splice(notaSelecionada, 1);
+
+                armazenarNotas();
+
+                novaNota();
+
+            }
+
+        }
+
+        
+        listarNotas();
+
+    </script>
+
+</body>
+</html>
