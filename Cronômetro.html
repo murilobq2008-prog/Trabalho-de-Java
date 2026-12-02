@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronômetro</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        #tempo {
+            font-size: 60px;
+            margin: 30px;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        li {
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Cronômetro</h1>
+
+    <div id="tempo">00:00:00</div>
+
+    <button onclick="iniciar()">Iniciar</button>
+    <button onclick="pausar()">Pausar</button>
+    <button onclick="zerar()">Zerar</button>
+
+    <h2>Registro de Paradas</h2>
+    <ol id="paradas"></ol>
+
+    <p>Atalhos para o teclado: Espaço = iniciar/pausar e R = zerar</p>
+
+    <script>
+        let inicio = 0;
+        let tempoAcumulado = 0;
+        let intervalo = null;
+
+        function formatarTempo(ms) {
+            let segundos = Math.floor(ms / 1000);
+
+            let horas = Math.floor(segundos / 3600);
+            let minutos = Math.floor((segundos % 3600) / 60);
+            segundos = segundos % 60;
+
+            return String(horas).padStart(2, "0") + ":" +
+                   String(minutos).padStart(2, "0") + ":" +
+                   String(segundos).padStart(2, "0");
+        }
+
+        function atualizar() {
+            let agora = new Date().getTime();
+            let tempo = tempoAcumulado + (agora - inicio);
+
+            document.getElementById("tempo").textContent =
+                formatarTempo(tempo);
+        }
+
+        function iniciar() {
+            if (intervalo !== null) return;
+
+            inicio = new Date().getTime();
+
+            intervalo = setInterval(atualizar, 100);
+        }
+
+        function pausar() {
+            if (intervalo === null) return;
+
+            let agora = new Date().getTime();
+
+            tempoAcumulado += agora - inicio;
+
+            clearInterval(intervalo);
+            intervalo = null;
+
+            document.getElementById("paradas").innerHTML +=
+                "<li>" + formatarTempo(tempoAcumulado) + "</li>";
+
+            atualizar();
+        }
+
+        function zerar() {
+            clearInterval(intervalo);
+
+            intervalo = null;
+            inicio = 0;
+            tempoAcumulado = 0;
+
+            document.getElementById("tempo").textContent = "00:00:00";
+            document.getElementById("paradas").innerHTML = "";
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.code === "Space") {
+                event.preventDefault();
+
+                if (intervalo === null) {
+                    iniciar();
+                } else {
+                    pausar();
+                }
+            }
+
+            if (event.key.toLowerCase() === "r") {
+                zerar();
+            }
+        });
+    </script>
+
+</body>
+</html>
