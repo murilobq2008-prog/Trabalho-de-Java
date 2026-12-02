@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora monstruosa</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eaeaea;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculadora {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #999;
+            width: 300px;
+            text-align: center;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculadora">
+        <h2>Calculadora Monstruosa</h2>
+
+        <input type="text" id="expressao"
+               placeholder="Sua expressão">
+
+        <button onclick="calcular()">Resultado</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        function calcular() {
+            let expressao = document.getElementById("expressao").value;
+            let resultado = document.getElementById("resultado");
+
+            
+            if (expressao.trim() === "") {
+                resultado.innerHTML = "Faça uma expressão!";
+                return;
+            }
+
+        
+            if (!/^[0-9+\-*/().\s]+$/.test(expressao)) {
+                resultado.innerHTML = "Expressão inválida!";
+                return;
+            }
+
+            try {
+               
+                let valor = eval(expressao);
+
+                
+                if (typeof valor !== "number" || !Number.isFinite(valor)) {
+                    resultado.innerHTML = "Resultado inválido!";
+                    return;
+                }
+
+                resultado.innerHTML = "Resultado: " + valor;
+
+            } catch (erro) {
+                resultado.innerHTML = "Erro na expressão!";
+            }
+        }
+    </script>
+
+</body>
+</html>
